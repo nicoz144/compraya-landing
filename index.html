@@ -1,0 +1,298 @@
+﻿<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CompraYa: tienda de componentes y periféricos para PC, armado a medida y asesoramiento técnico." />
+  <meta name="theme-color" content="#151b36" />
+  <title>CompraYa | Componentes y Periféricos para PC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body id="inicio">
+  <header class="header">
+    <div class="contenedor header-contenido">
+      <a class="marca" href="#inicio" aria-label="CompraYa, inicio">
+        <svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect width="48" height="48" rx="14" fill="currentColor" />
+          <path d="M13 18h22l-2 19H15l-2-19Z" stroke="#151b36" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M19 19v-4a5 5 0 0 1 10 0v4" stroke="#151b36" stroke-width="2.5" stroke-linecap="round" />
+          <path d="m25 22-5 7h5l-2 6 7-9h-5l2-4Z" fill="#151b36" />
+        </svg>
+        <span>Compra<span class="marca-acento">Ya</span><small>Productos PC</small></span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="#nosotros">Sobre CompraYa</a>
+        <a href="#contacto">Contacto</a>
+        <button class="enlace-carrito" id="abrir-carrito" type="button" aria-haspopup="dialog" aria-controls="carrito">
+          Carrito <span id="cantidad-carrito" class="contador">0</span><span class="solo-lectores"> unidades</span>
+        </button>
+        <a id="enlace-historial" href="#historial" hidden>Mis compras</a>
+        <span id="usuario-actual" hidden></span>
+        <button id="abrir-login" type="button" class="boton">Ingresar</button>
+        <button id="cerrar-sesion" type="button" class="boton" hidden>Cerrar sesión</button>
+      </nav>
+    </div>
+    <div class="barra-catalogo">
+      <div class="contenedor herramientas-catalogo">
+        <details id="menu-categorias" class="menu-categorias">
+          <summary aria-controls="lista-categorias">
+            ☰ <span id="categoria-seleccionada">Todas las categorías</span>
+            <span aria-hidden="true"></span>
+          </summary>
+          <div id="lista-categorias" class="lista-categorias" aria-label="Categorías de productos">
+            <p class="categorias-cargando">Cargando categorías…</p>
+          </div>
+        </details>
+        <form id="formulario-busqueda" class="buscador" role="search">
+          <label class="solo-lectores" for="buscar-productos">Buscar productos</label>
+          <input id="buscar-productos" type="search" placeholder="Buscá por producto, marca o modelo…" autocomplete="off" aria-controls="lista-productos" disabled />
+          <button type="submit" class="boton" disabled>Buscar</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- 1. SECCIÓN PRINCIPAL (HOME / HERO CARRUSEL) -->
+    <section class="banner-carrusel" aria-label="Destacados de CompraYa" aria-roledescription="carrusel">
+      <div class="hero banner-slide" role="group" aria-roledescription="diapositiva" aria-label="1 de 3">
+        <div class="hero-contenido">
+          <p class="etiqueta">COMPONENTES Y PERIFÉRICOS PARA PC</p>
+          <h1 id="titulo-principal">
+            Equipá tu PC.<br /><span>Elegí tus componentes.</span>
+          </h1>
+          <p class="hero-descripcion">
+            Placas de video, monitores, teclados, auriculares y más. Buscá por marca o modelo y comprá lo que necesitás para tu PC.
+          </p>
+          <a class="boton boton-claro" href="#productos">Ver productos <span aria-hidden="true">↗</span></a>
+        </div>
+        <img class="hero-foto" src="images/banner-setup.png" alt="Persona con auriculares frente a un setup de PC con monitor, teclado y gabinete" fetchpriority="high" />
+      </div>
+      <div class="hero banner-slide banner-graficas" role="group" aria-roledescription="diapositiva" aria-label="2 de 3" hidden>
+        <div class="hero-contenido">
+          <p class="etiqueta">DALE MÁS POTENCIA A TU PC</p>
+          <h2>Tu próximo nivel.<br /><span>Empieza con una gráfica.</span></h2>
+          <p class="hero-descripcion">Explorá las tarjetas gráficas del catálogo y encontrá tu próximo upgrade.</p>
+          <a class="boton boton-claro" href="#productos" data-busqueda-banner="tarjetas gráficas">Explorar gráficas <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="banner-producto">
+          <img src="images/productos/modelo-geforce-rtx-5070-ti-16g-gaming-trio-oc-tarjetas-graficas.png" alt="Tarjeta gráfica MSI GeForce RTX 5070 Ti Gaming Trio" decoding="async" />
+        </div>
+        <span class="banner-decoracion" aria-hidden="true">POWER UP</span>
+      </div>
+      <div class="hero banner-slide banner-audio" role="group" aria-roledescription="diapositiva" aria-label="3 de 3" hidden>
+        <div class="hero-contenido">
+          <p class="etiqueta">CADA DETALLE SE ESCUCHA</p>
+          <h2>Metete en el juego.<br /><span>Escuchá la diferencia.</span></h2>
+          <p class="hero-descripcion">Descubrí auriculares para acompañar tus partidas, tu música y tus llamadas.</p>
+          <a class="boton boton-claro" href="#productos" data-busqueda-banner="auriculares">Ver auriculares <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="banner-producto">
+          <img src="images/productos/modelo-hyperx-cloud-iii-wireless-gaming-headset.jpg" alt="Auriculares HyperX Cloud III Wireless" decoding="async" />
+        </div>
+        <span class="banner-decoracion" aria-hidden="true">PLAY ON</span>
+      </div>
+      <div class="banner-controles" hidden>
+        <button id="banner-anterior" type="button" aria-label="Banner anterior">←</button>
+        <div class="banner-indicadores" aria-label="Elegir banner">
+          <button type="button" aria-label="Ir al banner 1" aria-current="true"></button>
+          <button type="button" aria-label="Ir al banner 2"></button>
+          <button type="button" aria-label="Ir al banner 3"></button>
+        </div>
+        <button id="banner-siguiente" type="button" aria-label="Banner siguiente">→</button>
+        <span id="banner-estado" class="solo-lectores" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO DE PRODUCTOS -->
+    <section id="productos" class="productos" aria-labelledby="titulo-productos">
+      <div class="encabezado-seccion">
+        <div>
+          <p class="etiqueta">CATÁLOGO DE PRODUCTOS</p>
+          <h2 id="titulo-productos">Componentes y periféricos</h2>
+        </div>
+        <span class="detalle-seccion">Filtrá por categoría o buscá por modelo.</span>
+      </div>
+      <p id="estado-productos" class="estado" role="status">Cargando productos…</p>
+      <button id="limpiar-filtros" type="button" class="limpiar-filtros" hidden>Limpiar filtros</button>
+      <div id="lista-productos" class="productos-grid"></div>
+    </section>
+
+    <!-- 2. SECCIÓN SOBRE COMPRAYA Y SERVICIOS (CON TABLA) -->
+    <section id="nosotros" class="productos" aria-labelledby="titulo-nosotros">
+      <div class="encabezado-seccion">
+        <div>
+          <p class="etiqueta">SOBRE COMPRAYA Y SERVICIOS</p>
+          <h2 id="titulo-nosotros">Hardware seleccionado y asesoramiento real</h2>
+        </div>
+        <span class="detalle-seccion">Garantía oficial y envíos a todo el país.</span>
+      </div>
+
+      <div class="productos-grid" style="margin-bottom: 28px;">
+        <article class="producto-card" style="cursor: default;">
+          <p class="categoria">QUIÉNES SOMOS</p>
+          <h3>Especialistas en PC</h3>
+          <p class="stock" style="margin-top: 10px; font-size: 14px;">
+            En CompraYa acercamos placas de video, periféricos gamer y almacenamiento de alto rendimiento con asesoramiento claro para cada presupuesto.
+          </p>
+        </article>
+        <article class="producto-card" style="cursor: default;">
+          <p class="categoria">COMPATIBILIDAD</p>
+          <h3>Chequeo técnico sin cargo</h3>
+          <p class="stock" style="margin-top: 10px; font-size: 14px;">
+            Verificamos fuente, gabinete y placa madre antes de despachar tu compra para que cada componente funcione al 100%.
+          </p>
+        </article>
+        <article class="producto-card" style="cursor: default;">
+          <p class="categoria">RESPALDO</p>
+          <h3>Garantía escrita y envíos</h3>
+          <p class="stock" style="margin-top: 10px; font-size: 14px;">
+            Despachos asegurados en 24 a 72 hs hábiles y soporte postventa directo mediante nuestro asistente y canales oficiales.
+          </p>
+        </article>
+      </div>
+
+      <div class="tabla-contenedor">
+        <h3 style="margin-bottom: 12px;">Planes de armado y soporte técnico</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Servicio</th>
+              <th>Incluye</th>
+              <th>Tiempo estimado</th>
+              <th>Garantía</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Chequeo de Compatibilidad</strong></td>
+              <td>Validación de fuente, gabinete, socket y temperaturas</td>
+              <td>En el día</td>
+              <td>Incluido</td>
+            </tr>
+            <tr>
+              <td><strong>Armado de PC Gamer / Trabajo</strong></td>
+              <td>Ensamblado, gestión de cables, actualización de BIOS y testeo</td>
+              <td>24 a 48 hs</td>
+              <td>12 meses</td>
+            </tr>
+            <tr>
+              <td><strong>Upgrade y Optimización</strong></td>
+              <td>Instalación de GPU, SSD NVMe o periféricos y limpieza interna</td>
+              <td>24 hs</td>
+              <td>6 meses</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. SECCIÓN CONTACTO Y REDES -->
+    <section id="contacto" class="carrito" aria-labelledby="titulo-contacto">
+      <div class="encabezado-seccion">
+        <div>
+          <p class="etiqueta">CONTACTO Y REDES</p>
+          <h2 id="titulo-contacto">¿Tenés dudas sobre un componente?</h2>
+        </div>
+        <span class="detalle-seccion">Respondemos de lunes a sábado de 9 a 19 hs.</span>
+      </div>
+
+      <div class="carrito-layout">
+        <form id="formulario-contacto" class="formulario-producto" style="margin: 0;" novalidate>
+          <h3>Envianos tu consulta</h3>
+          <label>Nombre completo
+            <input id="contacto-nombre" type="text" placeholder="Ej. Fabricio Zelaya" required />
+          </label>
+          <label>Correo electrónico
+            <input id="contacto-email" type="email" placeholder="tuemail@ejemplo.com" required />
+          </label>
+          <label class="campo-ancho">Consulta
+            <input id="contacto-mensaje" type="text" placeholder="Contanos qué componente buscás o qué PC querés armar…" required />
+          </label>
+          <button type="submit" class="boton">Enviar consulta</button>
+          <p id="mensaje-contacto" class="mensaje campo-ancho" role="status" aria-live="polite"></p>
+        </form>
+
+        <aside class="resumen" aria-label="Canales de contacto">
+          <h3>Canales directos</h3>
+          <p><strong>WhatsApp:</strong> <a href="https://wa.me/5491100000000" target="_blank" rel="noopener noreferrer">+54 9 11 0000-0000</a></p>
+          <p><strong>Email:</strong> <a href="mailto:ventas@compraya-pc.com.ar">ventas@compraya-pc.com.ar</a></p>
+          <p><strong>Instagram:</strong> <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">@compraya.pc</a></p>
+          <p><strong>GitHub:</strong> <a href="https://github.com/nicoz144/compraya-landing" target="_blank" rel="noopener noreferrer">nicoz144/compraya-landing</a></p>
+          <small>También podés usar el botón flotante «Tu guía CompraYa» abajo a la derecha para consultar por envíos o stock.</small>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PANEL LATERAL CARRITO -->
+    <dialog id="carrito" class="panel-carrito" aria-labelledby="titulo-carrito">
+      <div class="encabezado-seccion">
+        <div>
+          <p class="etiqueta">TU COMPRA</p>
+          <h2 id="titulo-carrito">Carrito de compras</h2>
+        </div>
+        <button id="cerrar-carrito" class="cerrar-panel" type="button" aria-label="Cerrar carrito">×</button>
+      </div>
+      <p id="mensaje-carrito" class="mensaje" role="status" aria-live="polite"></p>
+      <div class="carrito-layout">
+        <div id="lista-carrito"></div>
+        <aside class="resumen" aria-label="Resumen del carrito">
+          <h3>Resumen de compra</h3>
+          <p>Unidades <strong id="unidades-resumen">0</strong></p>
+          <p class="total">Total <strong id="total-carrito">$0</strong></p>
+          <button id="finalizar-compra" class="boton" type="button" disabled>Finalizar compra</button>
+          <small>Precios en ARS. El total es la suma de los subtotales, sin cargos adicionales.</small>
+        </aside>
+      </div>
+    </dialog>
+
+    <!-- HISTORIAL DE COMPRAS SIMULADAS -->
+    <section id="historial" class="carrito" hidden aria-labelledby="titulo-historial">
+      <div class="encabezado-seccion">
+        <h2 id="titulo-historial">Mis compras</h2>
+      </div>
+      <p id="mensaje-pedidos" role="status"></p>
+      <div id="lista-pedidos"></div>
+    </section>
+  </main>
+
+  <footer class="contenedor footer">
+    <strong>CompraYa<span> · </span></strong> Componentes y periféricos para PC.
+    <small><a href="#inicio">Volver arriba ↑</a></small>
+  </footer>
+
+  <!-- MODAL LOGIN ESTÁTICO -->
+  <dialog id="dialogo-login" aria-labelledby="titulo-login">
+    <button id="cerrar-login" type="button" class="cerrar-login" aria-label="Cerrar">×</button>
+    <h2 id="titulo-login">Iniciar sesión</h2>
+    <p class="nota-login">Ingresá un nombre y correo para probar el checkout y guardar tus pedidos en este navegador.</p>
+    <form id="formulario-login" class="formulario-login">
+      <div id="campo-nombre" hidden>
+        <label for="login-nombre">Nombre</label>
+        <input id="login-nombre" autocomplete="name" maxlength="60" />
+      </div>
+      <label for="login-email">Correo electrónico</label>
+      <input id="login-email" type="email" autocomplete="username" required maxlength="254" />
+      <label for="login-clave">Contraseña</label>
+      <input id="login-clave" type="password" autocomplete="current-password" required minlength="8" maxlength="128" />
+      <p id="mensaje-login" role="status" aria-live="polite"></p>
+      <button id="enviar-login" type="submit" class="boton">Ingresar</button>
+    </form>
+    <button id="alternar-login" type="button" class="alternar-login">¿No tenés cuenta? Registrate</button>
+  </dialog>
+
+  <script src="js/login.js"></script>
+  <script src="js/Carrito.js"></script>
+  <script src="js/experiencia.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/checkout-demo.js"></script>
+  <script src="js/cuenta.js"></script>
+  <script src="js/banner.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+
+</html>
