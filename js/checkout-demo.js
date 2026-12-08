@@ -4,7 +4,6 @@
 
   const formatoARS = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
 
-  // Crear modal de pago simulado (checkout demo estático)
   const modalPago = document.createElement("dialog");
   modalPago.id = "dialogo-checkout";
   modalPago.setAttribute("aria-labelledby", "titulo-checkout");
@@ -46,23 +45,38 @@
   const resumenCheckout = modalPago.querySelector("#resumen-checkout");
   const mensajeCheckout = modalPago.querySelector("#mensaje-checkout");
 
+  let totalSnapshot = 0;
+  let totalTextoSnapshot = "$ 0,00";
+  let unidadesSnapshot = 0;
+
+  function leerResumenVisible() {
+    const totalEl = document.getElementById("total-carrito");
+    const unidadesEl = document.getElementById("unidades-resumen") || document.getElementById("cantidad-carrito");
+
+    totalTextoSnapshot = totalEl ? totalEl.textContent.trim() : "$ 0,00";
+    unidadesSnapshot = unidadesEl ? Number(unidadesEl.textContent.replace(/\D/g, "")) || 0 : 0;
+
+    // Convertir texto "$ 245.000,00" a número 245000
+    const limpio = totalTextoSnapshot.replace(/[^\d,]/g, "").replace(/\./g, "").replace(",", ".");
+    totalSnapshot = Number(limpio) || 0;
+  }
+
   function obtenerItemsCarrito() {
-    if (typeof carrito !== "undefined" && Array.isArray(carrito.items)) {
-      return carrito.items;
+    if (typeof carrito !== "undefined") {
+      if (typeof carrito.obtenerItems === "function") return carrito.obtenerItems();
+      if (Array.isArray(carrito.items)) return carrito.items;
     }
-    try {
-      const guardado = JSON.parse(localStorage.getItem("compraya_carrito") || "[]");
-      return Array.isArray(guardado) ? guardado : [];
-    } catch {
-      return [];
+    for (const key of Object.keys(localStorage)) {
+      if (key.toLowerCase().includes("carrito")) {
+        try {
+          const data = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(data) && data.length) return data;
+        } catch {}
+      }
     }
+    return [];
   }
 
-  function calcularTotal(items) {
-    return items.reduce((acc, item) => acc + Number(item.precio || 0) * Number(item.cantidad || 1), 0);
-  }
-
-  // Clonar el botón para limpiar cualquier listener previo que intente llamar a /api/pedidos
   const nuevoBotonFinalizar = botonFinalizar.cloneNode(true);
   botonFinalizar.parentNode.replaceChild(nuevoBotonFinalizar, botonFinalizar);
 
@@ -70,26 +84,22 @@
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    const items = obtenerItemsCarrito();
-    if (!items.length) {
+    leerResumenVisible();
+
+    if (unidadesSnapshot === 0 && totalSnapshot === 0) {
       const msgCarrito = document.getElementById("mensaje-carrito");
       if (msgCarrito) msgCarrito.textContent = "Agregá al menos un producto al carrito antes de finalizar.";
       return;
     }
 
-    const total = calcularTotal(items);
-    const unidades = items.reduce((acc, i) => acc + Number(i.cantidad || 1), 0);
-    resumenCheckout.textContent = `Total a pagar (${unidades} ${unidades === 1 ? "unidad" : "unidades"}): ${formatoARS.format(total)}`;
+    resumenCheckout.textContent = `Total a pagar (${unidadesSnapshot} ${unidadesSnapshot === 1 ? "unidad" : "unidades"}): ${totalTextoSnapshot}`;
     mensajeCheckout.textContent = "";
 
     const panelCarrito = document.getElementById("carrito");
     if (panelCarrito && panelCarrito.open) panelCarrito.close();
 
-    if (typeof modalPago.showModal === "function") {
-      modalPago.showModal();
-    } else {
-      modalPago.setAttribute("open", "");
-    }
+    if (typeof modalPago.showModal === "function") modalPago.showModal();
+    else modalPago.setAttribute("open", "");
   });
 
   cerrarBtn.addEventListener("click", () => {
@@ -109,10 +119,9 @@
     }
 
     const items = obtenerItemsCarrito();
-    const total = calcularTotal(items);
     const numeroPedido = "CY-" + Math.floor(100000 + Math.random() * 900000);
+    const montoFinalTexto = totalSnapshot > 0 ? formatoARS.format(totalSnapshot) : totalTextoSnapshot;
 
-    // Guardar pedido en localStorage para el historial
     try {
       const pedidosPrevios = JSON.parse(localStorage.getItem("compraya_pedidos") || "[]");
       pedidosPrevios.unshift({
@@ -120,27 +129,23 @@
         fecha: new Date().toLocaleDateString("es-AR"),
         cliente: nombre,
         email,
-        total,
+        total: totalSnapshot,
         items
       });
       localStorage.setItem("compraya_pedidos", JSON.stringify(pedidosPrevios));
     } catch {}
 
-    // Vaciar carrito local
+    // Vaciar carrito en memoria y storage
     if (typeof carrito !== "undefined") {
-      if (typeof carrito.vaciar === "function") {
-        carrito.vaciar();
-      } else if (Array.isArray(carrito.items)) {
-        carrito.items.length = 0;
-      }
+      if (typeof carrito.vaciar === "function") carrito.vaciar();
+      else if (Array.isArray(carrito.items)) carrito.items.length = 0;
     }
-    localStorage.removeItem("compraya_carrito");
+    for (const key of Object.keys(localStorage)) {
+      if (key.toLowerCase().includes("carrito")) localStorage.removeItem(key);
+    }
 
     if (typeof actualizarCarrito === "function") {
-      actualizarCarrito(`¡Pedido ${numeroPedido} confirmado por ${formatoARS.format(total)}!`);
-    } else {
-      const contador = document.getElementById("cantidad-carrito");
-      if (contador) contador.textContent = "0";
+      actualizarCarrito(`¡Compra confirmada! Pedido #${numeroPedido} a nombre de ${nombre} (${montoFinalTexto}).`);
     }
 
     formCheckout.reset();
@@ -148,12 +153,11 @@
     else modalPago.removeAttribute("open");
 
     const panelCarrito = document.getElementById("carrito");
-    if (panelCarrito && typeof panelCarrito.showModal === "function") {
-      panelCarrito.showModal();
-    }
+    if (panelCarrito && typeof panelCarrito.showModal === "function") panelCarrito.showModal();
+
     const msgCarrito = document.getElementById("mensaje-carrito");
     if (msgCarrito) {
-      msgCarrito.textContent = `¡Compra confirmada! Pedido #${numeroPedido} a nombre de ${nombre} (${formatoARS.format(total)}).`;
+      msgCarrito.textContent = `¡Compra confirmada! Pedido #${numeroPedido} a nombre de ${nombre} (${montoFinalTexto}).`;
     }
   });
 })();
