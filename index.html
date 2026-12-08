@@ -1,145 +1,240 @@
-(() => {
-  const formatoARS = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CompraYa | Componentes y periféricos para PC</title>
+    <meta name="description" content="CompraYa: placas de video, monitores, teclados mecánicos, auriculares y almacenamiento para PC con asesoramiento y envíos a todo el país." />
+    <link rel="stylesheet" href="CSS/styles.css" />
+  </head>
+  <body>
+    <header class="encabezado">
+      <div class="contenedor barra-superior">
+        <a class="marca" href="#inicio" aria-label="CompraYa Inicio">
+          <span class="marca-icono" aria-hidden="true">⚡</span>
+          <span>CompraYa</span>
+        </a>
 
-  const modalPago = document.createElement("dialog");
-  modalPago.id = "dialogo-checkout";
-  modalPago.setAttribute("aria-labelledby", "titulo-checkout");
-  modalPago.innerHTML = `
-    <button type="button" id="cerrar-checkout" class="cerrar-login" aria-label="Cerrar pago">×</button>
-    <p class="etiqueta">CHECKOUT DE DEMOSTRACIÓN</p>
-    <h2 id="titulo-checkout">Finalizar compra</h2>
-    <p class="nota-login">Simulación de pago estático. No se realizan cobros reales.</p>
-    <p id="resumen-checkout" style="font-weight: 700; margin: 10px 0;"></p>
-    <form id="formulario-checkout" class="formulario-login" novalidate>
-      <label for="pago-nombre">Nombre del titular</label>
-      <input id="pago-nombre" type="text" placeholder="Ej. Fabricio Zelaya" required maxlength="60" />
+        <nav class="navegacion" aria-label="Navegación principal">
+          <a href="#inicio">Inicio</a>
+          <a href="#catalogo">Productos</a>
+          <a href="#sobre-compraya">Sobre CompraYa</a>
+          <a href="#contacto">Contacto</a>
+          <a id="enlace-historial" href="#historial" hidden>Mis compras</a>
+        </nav>
 
-      <label for="pago-email">Correo para comprobante</label>
-      <input id="pago-email" type="email" placeholder="tuemail@ejemplo.com" required maxlength="120" />
-
-      <label for="pago-tarjeta">Tarjeta ficticia (16 dígitos)</label>
-      <input id="pago-tarjeta" type="text" inputmode="numeric" placeholder="4509 0000 0000 1234" required maxlength="19" />
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div>
-          <label for="pago-vencimiento">Vencimiento</label>
-          <input id="pago-vencimiento" type="text" placeholder="12/29" required maxlength="5" />
-        </div>
-        <div>
-          <label for="pago-cvv">Código</label>
-          <input id="pago-cvv" type="text" inputmode="numeric" placeholder="123" required maxlength="4" />
+        <div class="acciones-usuario">
+          <span id="usuario-actual" class="usuario-actual" hidden></span>
+          <button type="button" id="abrir-carrito" class="boton-carrito" aria-label="Abrir carrito de compras">
+            Carrito <strong id="cantidad-carrito">0</strong> unidades
+          </button>
+          <button type="button" id="abrir-login" class="boton-secundario">Ingresar</button>
+          <button type="button" id="cerrar-sesion" class="boton-secundario" hidden>Salir</button>
         </div>
       </div>
 
-      <p id="mensaje-checkout" role="status" aria-live="polite"></p>
-      <button type="submit" class="boton">Confirmar pedido</button>
-    </form>
-  `;
-  document.body.appendChild(modalPago);
+      <div class="contenedor barra-busqueda">
+        <details id="menu-categorias" class="menu-categorias">
+          <summary>☰ <span id="categoria-seleccionada">Todas las categorías</span></summary>
+          <div id="lista-categorias" class="lista-categorias"></div>
+        </details>
 
-  const cerrarBtn = modalPago.querySelector("#cerrar-checkout");
-  const formCheckout = modalPago.querySelector("#formulario-checkout");
-  const resumenCheckout = modalPago.querySelector("#resumen-checkout");
-  const mensajeCheckout = modalPago.querySelector("#mensaje-checkout");
+        <form id="formulario-busqueda" class="formulario-busqueda" role="search">
+          <label class="solo-lectores" for="buscar-productos">Buscar productos</label>
+          <input id="buscar-productos" type="search" placeholder="Buscá por producto, marca o modelo…" />
+          <button type="submit" class="boton">Buscar</button>
+        </form>
+      </div>
+    </header>
 
-  function obtenerItemsActivos() {
-    if (typeof carrito !== "undefined" && typeof carrito.obtenerItems === "function") {
-      return carrito.obtenerItems();
-    }
-    try {
-      return JSON.parse(localStorage.getItem("compraya_carrito") || "[]");
-    } catch {
-      return [];
-    }
-  }
+    <main>
+      <section id="inicio" class="hero">
+        <div class="contenedor hero-contenido">
+          <div>
+            <p class="etiqueta">COMPONENTES Y PERIFÉRICOS PARA PC</p>
+            <h1>Equipá tu PC.<br />Elegí tus componentes.</h1>
+            <p class="hero-texto">
+              Placas de video, monitores, teclados, auriculares y más. Buscá por marca o modelo y comprá lo que necesitás para tu PC.
+            </p>
+            <div class="hero-acciones">
+              <a class="boton" href="#catalogo">Ver productos ↗</a>
+              <a class="boton-secundario" href="#contacto">Pedir asesoramiento</a>
+            </div>
+          </div>
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("#finalizar-compra");
-    if (!btn) return;
+          <div class="hero-visual">
+            <img src="imágenes/banner-1.png" alt="Setup de PC gamer con monitor, teclado mecánico y auriculares" />
+          </div>
+        </div>
+      </section>
 
-    e.preventDefault();
-    const items = obtenerItemsActivos();
-    if (!items.length) {
-      const msgCarrito = document.getElementById("mensaje-carrito");
-      if (msgCarrito) msgCarrito.textContent = "Agregá al menos un producto al carrito antes de finalizar.";
-      return;
-    }
+      <section id="catalogo" class="seccion">
+        <div class="contenedor">
+          <div class="seccion-encabezado">
+            <div>
+              <p class="etiqueta">CATÁLOGO DE PRODUCTOS</p>
+              <h2>Componentes y periféricos</h2>
+            </div>
+            <button type="button" id="limpiar-filtros" class="boton-secundario" hidden>Ver todos</button>
+          </div>
 
-    const total = items.reduce((acc, i) => acc + Number(i.precio) * Number(i.cantidad), 0);
-    const unidades = items.reduce((acc, i) => acc + Number(i.cantidad), 0);
+          <p id="estado-productos" class="estado-catalogo" role="status" aria-live="polite">Cargando productos…</p>
+          <div id="lista-productos" class="grilla-productos"></div>
+        </div>
+      </section>
 
-    resumenCheckout.textContent = `Total a pagar (${unidades} ${unidades === 1 ? "unidad" : "unidades"}): ${formatoARS.format(total)}`;
-    mensajeCheckout.textContent = "";
+      <section id="historial" class="seccion" hidden>
+        <div class="contenedor">
+          <p class="etiqueta">TU CUENTA</p>
+          <h2>Historial de compras</h2>
+          <p id="mensaje-pedidos" class="estado-catalogo"></p>
+          <div id="lista-pedidos"></div>
+        </div>
+      </section>
 
-    const sesion = JSON.parse(localStorage.getItem("compraya_usuario") || "null");
-    if (sesion) {
-      document.getElementById("pago-nombre").value = sesion.nombre || "";
-      document.getElementById("pago-email").value = sesion.email || "";
-    }
+      <section id="sobre-compraya" class="seccion seccion-clara">
+        <div class="contenedor">
+          <p class="etiqueta">SOBRE COMPRAYA Y SERVICIOS</p>
+          <h2>Hardware seleccionado y asesoramiento real</h2>
 
-    const panelCarrito = document.getElementById("carrito");
-    if (panelCarrito && panelCarrito.open) panelCarrito.close();
+          <div class="grilla-beneficios">
+            <article class="tarjeta-info">
+              <p class="etiqueta">QUIÉNES SOMOS</p>
+              <h3>Especialistas en PC</h3>
+              <p>En CompraYa acercamos placas de video, periféricos gamer y almacenamiento de alto rendimiento con asesoramiento claro para cada presupuesto.</p>
+            </article>
 
-    if (typeof modalPago.showModal === "function") modalPago.showModal();
-    else modalPago.setAttribute("open", "");
-  });
+            <article class="tarjeta-info">
+              <p class="etiqueta">COMPATIBILIDAD</p>
+              <h3>Chequeo técnico sin cargo</h3>
+              <p>Verificamos fuente, gabinete y placa madre antes de despachar tu compra para que cada componente funcione al 100%.</p>
+            </article>
 
-  cerrarBtn.addEventListener("click", () => {
-    if (typeof modalPago.close === "function") modalPago.close();
-    else modalPago.removeAttribute("open");
-  });
+            <article class="tarjeta-info">
+              <p class="etiqueta">RESPALDO</p>
+              <h3>Garantía escrita y envíos</h3>
+              <p>Despachos asegurados en 24 a 72 hs hábiles y soporte postventa directo mediante nuestro asistente y canales oficiales.</p>
+            </article>
+          </div>
 
-  formCheckout.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nombre = document.getElementById("pago-nombre").value.trim();
-    const email = document.getElementById("pago-email").value.trim();
-    const tarjeta = document.getElementById("pago-tarjeta").value.replace(/\s+/g, "");
+          <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Planes de armado y soporte técnico</h3>
+          <div class="tabla-contenedor">
+            <table class="tabla-servicios">
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Incluye</th>
+                  <th>Tiempo estimado</th>
+                  <th>Garantía</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Chequeo de Compatibilidad</td>
+                  <td>Validación de fuente, gabinete, socket y temperaturas</td>
+                  <td>En el día</td>
+                  <td>Incluido</td>
+                </tr>
+                <tr>
+                  <td>Armado de PC Gamer / Trabajo</td>
+                  <td>Ensamblado, gestión de cables, actualización de BIOS y testeo</td>
+                  <td>24 a 48 hs</td>
+                  <td>12 meses</td>
+                </tr>
+                <tr>
+                  <td>Upgrade y Optimización</td>
+                  <td>Instalación de GPU, SSD NVMe o periféricos y limpieza interna</td>
+                  <td>24 hs</td>
+                  <td>6 meses</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-    if (!nombre || !email.includes("@") || tarjeta.length < 12) {
-      mensajeCheckout.textContent = "Completá nombre, un correo válido y al menos 12 dígitos de tarjeta ficticia.";
-      return;
-    }
+      <section id="contacto" class="seccion">
+        <div class="contenedor grilla-contacto">
+          <div>
+            <p class="etiqueta">CONTACTO Y REDES</p>
+            <h2>¿Tenés dudas sobre un componente?</h2>
+            <form id="formulario-contacto" class="formulario-contacto" novalidate>
+              <label for="contacto-nombre">Nombre completo</label>
+              <input id="contacto-nombre" type="text" placeholder="Ej. Fabricio Zelaya" required />
 
-    const items = [...obtenerItemsActivos()];
-    const total = items.reduce((acc, i) => acc + Number(i.precio) * Number(i.cantidad), 0);
-    const numeroPedido = "CY-" + Math.floor(100000 + Math.random() * 900000);
+              <label for="contacto-email">Correo electrónico</label>
+              <input id="contacto-email" type="email" placeholder="tuemail@ejemplo.com" required />
 
-    try {
-      const pedidosPrevios = JSON.parse(localStorage.getItem("compraya_pedidos") || "[]");
-      pedidosPrevios.unshift({
-        id: numeroPedido,
-        fecha: new Date().toLocaleDateString("es-AR"),
-        cliente: nombre,
-        email,
-        total,
-        items
-      });
-      localStorage.setItem("compraya_pedidos", JSON.stringify(pedidosPrevios));
-    } catch {}
+              <label for="contacto-mensaje">Consulta</label>
+              <textarea id="contacto-mensaje" rows="4" placeholder="Contanos qué componente buscás o qué PC querés armar…" required></textarea>
 
-    if (typeof carrito !== "undefined" && typeof carrito.vaciar === "function") {
-      carrito.vaciar();
-    } else {
-      localStorage.removeItem("compraya_carrito");
-    }
+              <p id="mensaje-contacto" role="status" aria-live="polite"></p>
+              <button type="submit" class="boton">Enviar consulta</button>
+            </form>
+          </div>
 
-    const textoConfirmacion = `¡Compra confirmada! Pedido #${numeroPedido} a nombre de ${nombre} (${formatoARS.format(total)}).`;
-    if (typeof actualizarCarrito === "function") {
-      actualizarCarrito(textoConfirmacion);
-    }
+          <aside class="tarjeta-info">
+            <h3>Canales directos</h3>
+            <p><strong>WhatsApp:</strong> +54 9 11 0000-0000</p>
+            <p><strong>Email:</strong> ventas@compraya-pc.com.ar</p>
+            <p><strong>Instagram:</strong> @compraya.pc</p>
+            <p><strong>GitHub:</strong> nicoz144/compraya-landing</p>
+            <p style="margin-top: 1rem;">También podés usar el botón flotante <strong>«Tu guía CompraYa»</strong> abajo a la derecha para consultar por envíos o stock.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
 
-    window.dispatchEvent(new Event("compraya:sesion"));
-    formCheckout.reset();
+    <footer class="pie">
+      <div class="contenedor">
+        <p><strong>CompraYa</strong> · Componentes y periféricos para PC.</p>
+      </div>
+    </footer>
 
-    if (typeof modalPago.close === "function") modalPago.close();
-    else modalPago.removeAttribute("open");
+    <dialog id="carrito" class="panel-carrito" aria-labelledby="titulo-carrito">
+      <div class="carrito-encabezado">
+        <div>
+          <p class="etiqueta">TU COMPRA</p>
+          <h2 id="titulo-carrito">Carrito de compras</h2>
+        </div>
+        <button type="button" id="cerrar-carrito" class="cerrar-login" aria-label="Cerrar carrito">×</button>
+      </div>
 
-    const panelCarrito = document.getElementById("carrito");
-    if (panelCarrito && typeof panelCarrito.showModal === "function") {
-      panelCarrito.showModal();
-    }
+      <p id="mensaje-carrito" role="status" aria-live="polite"></p>
+      <div id="lista-carrito" class="lista-carrito"></div>
 
-    const msgCarrito = document.getElementById("mensaje-carrito");
-    if (msgCarrito) msgCarrito.textContent = textoConfirmacion;
-  });
-})();
+      <div class="resumen-carrito">
+        <h3>Resumen de compra</h3>
+        <p>Unidades: <strong id="unidades-resumen">0</strong></p>
+        <p>Total: <strong id="total-carrito">$ 0,00</strong></p>
+        <button type="button" id="finalizar-compra" class="boton" disabled>Finalizar compra</button>
+        <p class="nota-login">Precios en ARS. El total es la suma de los subtotales, sin cargos adicionales.</p>
+      </div>
+    </dialog>
+
+    <dialog id="dialogo-login" aria-labelledby="titulo-login">
+      <button type="button" id="cerrar-login" class="cerrar-login" aria-label="Cerrar acceso">×</button>
+      <p class="etiqueta">ACCESO CLIENTES</p>
+      <h2 id="titulo-login">Iniciar sesión</h2>
+      <form id="formulario-login" class="formulario-login" novalidate>
+        <div id="campo-nombre" hidden>
+          <label for="login-nombre">Nombre</label>
+          <input id="login-nombre" type="text" placeholder="Tu nombre" />
+        </div>
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" type="email" placeholder="tuemail@ejemplo.com" required />
+        <label for="login-clave">Contraseña</label>
+        <input id="login-clave" type="password" placeholder="Mínimo 8 caracteres" required />
+        <p id="mensaje-login" role="status" aria-live="polite"></p>
+        <button type="submit" id="enviar-login" class="boton">Ingresar</button>
+        <button type="button" id="alternar-login" class="boton-secundario">¿No tenés cuenta? Registrate</button>
+      </form>
+    </dialog>
+
+    <script src="js/login.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/checkout-demo.js"></script>
+    <script src="js/cuenta.js"></script>
+    <script src="js/chat.js"></script>
+  </body>
+</html>
