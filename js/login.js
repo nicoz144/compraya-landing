@@ -1,117 +1,98 @@
-// La sesión vive en una cookie HttpOnly; el navegador nunca recibe el hash.
-let usuarioActual = null;
-async function api(url, opciones = {}) {
-  const respuesta = await fetch(url, {
-    ...opciones,
-    headers: { "Content-Type": "application/json", ...opciones.headers },
-  });
-  const datos = await respuesta.json();
-  if (!respuesta.ok)
-    throw Object.assign(
-      new Error(datos.mensaje || "No se pudo completar la operación."),
-      { status: respuesta.status },
-    );
-  return datos;
-}
-function actualizarUsuario(usuario) {
-  usuarioActual = usuario;
-  document.getElementById("usuario-actual").textContent = usuario
-    ? "Hola, " + usuario.nombre
-    : "";
-  document.getElementById("usuario-actual").hidden = !usuario;
-  document.getElementById("abrir-login").hidden = !!usuario;
-  document.getElementById("cerrar-sesion").hidden = !usuario;
-  document.getElementById("enlace-historial").hidden = !usuario;
-  document.getElementById("enlace-admin").hidden =
-    usuario?.rol !== "administrador";
-  document.getElementById("historial").hidden = !usuario;
-  document.getElementById("administracion").hidden =
-    usuario?.rol !== "administrador";
-  document.getElementById("lista-pedidos").replaceChildren();
-  document.getElementById("pedidos-admin").replaceChildren();
-  document.getElementById("productos-admin").replaceChildren();
-  document.dispatchEvent(new Event("sesion-cambiada"));
-}
 (() => {
-  const dialogo = document.getElementById("dialogo-login");
-  const formulario = document.getElementById("formulario-login");
-  const nombre = document.getElementById("login-nombre");
-  const email = document.getElementById("login-email");
-  const clave = document.getElementById("login-clave");
-  const mensaje = document.getElementById("mensaje-login");
-  const enviar = document.getElementById("enviar-login");
-  let registro = false;
-  function modo(nuevo) {
-    registro = nuevo;
-    formulario.reset();
-    mensaje.textContent = "";
-    document.getElementById("campo-nombre").hidden = !registro;
-    nombre.required = registro;
-    clave.autocomplete = registro ? "new-password" : "current-password";
-    document.getElementById("titulo-login").textContent = registro
-      ? "Crear cuenta"
-      : "Iniciar sesión";
-    enviar.textContent = registro ? "Registrarme" : "Ingresar";
-    document.getElementById("alternar-login").textContent = registro
-      ? "Ya tengo cuenta. Ingresar"
-      : "¿No tenés cuenta? Registrate";
-  }
-  document.getElementById("abrir-login").addEventListener("click", () => {
-    modo(false);
-    dialogo.showModal();
-    email.focus();
-  });
-  document
-    .getElementById("cerrar-login")
-    .addEventListener("click", () => dialogo.close());
-  dialogo.addEventListener("close", () => {
-    formulario.reset();
-    mensaje.textContent = "";
-  });
-  document.getElementById("alternar-login").addEventListener("click", () => {
-    modo(!registro);
-    (registro ? nombre : email).focus();
-  });
-  document
-    .getElementById("cerrar-sesion")
-    .addEventListener("click", async () => {
-      try {
-        await api("/api/auth/logout", { method: "POST" });
-        actualizarUsuario(null);
-      } catch (e) {
-        document.getElementById("mensaje-carrito").textContent = e.message;
+  const dialogoLogin = document.getElementById("dialogo-login");
+  const abrirLoginBtn = document.getElementById("abrir-login");
+  const cerrarLoginBtn = document.getElementById("cerrar-login");
+  const cerrarSesionBtn = document.getElementById("cerrar-sesion");
+  const usuarioActualEl = document.getElementById("usuario-actual");
+  const enlaceHistorial = document.getElementById("enlace-historial");
+  const formLogin = document.getElementById("formulario-login");
+  const alternarLoginBtn = document.getElementById("alternar-login");
+  const campoNombre = document.getElementById("campo-nombre");
+  const tituloLogin = document.getElementById("titulo-login");
+  const enviarLoginBtn = document.getElementById("enviar-login");
+  const mensajeLogin = document.getElementById("mensaje-login");
+
+  if (!dialogoLogin || !formLogin) return;
+
+  let modoRegistro = false;
+
+  function renderizarSesion() {
+    const sesion = JSON.parse(localStorage.getItem("compraya_usuario") || "null");
+    if (sesion && sesion.email) {
+      if (usuarioActualEl) {
+        usuarioActualEl.textContent = `Hola, ${sesion.nombre || sesion.email}`;
+        usuarioActualEl.hidden = false;
       }
-    });
-  formulario.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    enviar.disabled = true;
-    mensaje.textContent = "";
-    try {
-      const datos = await api(
-        "/api/auth/" + (registro ? "registro" : "login"),
-        {
-          method: "POST",
-          body: JSON.stringify({
-            nombre: nombre.value,
-            email: email.value,
-            clave: clave.value,
-          }),
-        },
-      );
-      actualizarUsuario(datos.usuario);
-      dialogo.close();
-    } catch (e) {
-      mensaje.textContent = e.message;
-    } finally {
-      enviar.disabled = false;
+      if (abrirLoginBtn) abrirLoginBtn.hidden = true;
+      if (cerrarSesionBtn) cerrarSesionBtn.hidden = false;
+      if (enlaceHistorial) enlaceHistorial.hidden = false;
+    } else {
+      if (usuarioActualEl) usuarioActualEl.hidden = true;
+      if (abrirLoginBtn) abrirLoginBtn.hidden = false;
+      if (cerrarSesionBtn) cerrarSesionBtn.hidden = true;
+      if (enlaceHistorial) enlaceHistorial.hidden = true;
     }
-  });
-  // Retira las cuentas de la vieja simulación al migrar a autenticación real.
-  localStorage.removeItem("compraya-cuentas-demo");
-  sessionStorage.removeItem("compraya-sesion-demo");
-  api("/api/auth/sesion")
-    .then((datos) => actualizarUsuario(datos.usuario))
-    .catch((e) => {
-      document.getElementById("mensaje-carrito").textContent = e.message;
+  }
+
+  if (abrirLoginBtn) {
+    abrirLoginBtn.addEventListener("click", () => {
+      if (mensajeLogin) mensajeLogin.textContent = "";
+      if (typeof dialogoLogin.showModal === "function") dialogoLogin.showModal();
+      else dialogoLogin.setAttribute("open", "");
     });
+  }
+
+  if (cerrarLoginBtn) {
+    cerrarLoginBtn.addEventListener("click", () => {
+      if (typeof dialogoLogin.close === "function") dialogoLogin.close();
+      else dialogoLogin.removeAttribute("open");
+    });
+  }
+
+  if (alternarLoginBtn) {
+    alternarLoginBtn.addEventListener("click", () => {
+      modoRegistro = !modoRegistro;
+      if (campoNombre) campoNombre.hidden = !modoRegistro;
+      if (tituloLogin) tituloLogin.textContent = modoRegistro ? "Crear cuenta" : "Iniciar sesión";
+      if (enviarLoginBtn) enviarLoginBtn.textContent = modoRegistro ? "Registrarme" : "Ingresar";
+      alternarLoginBtn.textContent = modoRegistro
+        ? "¿Ya tenés cuenta? Iniciá sesión"
+        : "¿No tenés cuenta? Registrate";
+      if (mensajeLogin) mensajeLogin.textContent = "";
+    });
+  }
+
+  formLogin.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nombreInput = document.getElementById("login-nombre");
+    const emailInput = document.getElementById("login-email");
+    const claveInput = document.getElementById("login-clave");
+
+    const email = emailInput ? emailInput.value.trim() : "";
+    const clave = claveInput ? claveInput.value : "";
+    const nombre = (nombreInput && nombreInput.value.trim()) || email.split("@")[0] || "Cliente";
+
+    if (!email.includes("@") || clave.length < 8) {
+      if (mensajeLogin) mensajeLogin.textContent = "Ingresá un correo válido y una contraseña de al menos 8 caracteres.";
+      return;
+    }
+
+    localStorage.setItem("compraya_usuario", JSON.stringify({ nombre, email }));
+    formLogin.reset();
+    if (typeof dialogoLogin.close === "function") dialogoLogin.close();
+    else dialogoLogin.removeAttribute("open");
+
+    renderizarSesion();
+    window.dispatchEvent(new Event("compraya:sesion"));
+  });
+
+  if (cerrarSesionBtn) {
+    cerrarSesionBtn.addEventListener("click", () => {
+      localStorage.removeItem("compraya_usuario");
+      renderizarSesion();
+      window.dispatchEvent(new Event("compraya:sesion"));
+    });
+  }
+
+  renderizarSesion();
 })();
