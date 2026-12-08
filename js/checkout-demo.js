@@ -1,114 +1,159 @@
-﻿// Simulador local: solo datos ficticios, nunca se guardan ni envían tarjetas.
-const checkoutDemo = document.createElement("dialog");
-checkoutDemo.id = "checkout-demo";
-checkoutDemo.className = "checkout-demo";
-checkoutDemo.setAttribute("aria-labelledby", "demo-titulo");
-checkoutDemo.innerHTML = `
-  <button type="button" class="cerrar-panel demo-cerrar" aria-label="Cerrar pago de prueba">×</button>
-  <div id="demo-formulario-vista">
-    <p class="etiqueta">CHECKOUT · DEMOSTRACIÓN</p>
-    <h2 id="demo-titulo">Terminá tu compra</h2>
-    <p class="demo-aviso">Pago de prueba. No se realizan cobros. Usá únicamente la tarjeta ficticia del simulador.</p>
-    <form id="demo-formulario">
-      <fieldset class="demo-metodos"><legend>Medio de pago</legend>
-        <label><input type="radio" name="demo-metodo" value="credito" checked /> Crédito</label>
-        <label><input type="radio" name="demo-metodo" value="debito" /> Débito</label>
-      </fieldset>
-      <div class="demo-tarjeta" aria-label="Vista previa de tarjeta ficticia">
-        <div><strong>CompraYa</strong><span>PRUEBA</span></div>
-        <p id="demo-numero-preview">•••• •••• •••• ••••</p>
-        <small>TITULAR DE PRUEBA <span>12/30</span></small>
+(() => {
+  const botonFinalizar = document.getElementById("finalizar-compra");
+  if (!botonFinalizar) return;
+
+  const formatoARS = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
+
+  // Crear modal de pago simulado (checkout demo estático)
+  const modalPago = document.createElement("dialog");
+  modalPago.id = "dialogo-checkout";
+  modalPago.setAttribute("aria-labelledby", "titulo-checkout");
+  modalPago.innerHTML = `
+    <button type="button" id="cerrar-checkout" class="cerrar-login" aria-label="Cerrar pago">×</button>
+    <p class="etiqueta">CHECKOUT DE DEMOSTRACIÓN</p>
+    <h2 id="titulo-checkout">Finalizar compra</h2>
+    <p class="nota-login">Simulación de pago estático. No se realizan cobros reales.</p>
+    <p id="resumen-checkout" style="font-weight: 700; margin: 10px 0;"></p>
+    <form id="formulario-checkout" class="formulario-login">
+      <label for="pago-nombre">Nombre del titular</label>
+      <input id="pago-nombre" type="text" placeholder="Ej. Fabricio Zelaya" required maxlength="60" />
+
+      <label for="pago-email">Correo para comprobante</label>
+      <input id="pago-email" type="email" placeholder="tuemail@ejemplo.com" required maxlength="120" />
+
+      <label for="pago-tarjeta">Tarjeta ficticia (16 dígitos)</label>
+      <input id="pago-tarjeta" type="text" inputmode="numeric" placeholder="4509 0000 0000 1234" required maxlength="19" />
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div>
+          <label for="pago-vencimiento">Vencimiento</label>
+          <input id="pago-vencimiento" type="text" placeholder="12/29" required maxlength="5" />
+        </div>
+        <div>
+          <label for="pago-cvv">Código</label>
+          <input id="pago-cvv" type="text" inputmode="numeric" placeholder="123" required maxlength="4" />
+        </div>
       </div>
-      <button id="demo-usar-tarjeta" class="demo-usar" type="button">+ Agregar tarjeta de prueba</button>
-      <div class="demo-campos">
-        <label class="demo-ancho">Número de tarjeta<input id="demo-numero" readonly placeholder="Agregá la tarjeta ficticia" /></label>
-        <label class="demo-ancho">Titular<input id="demo-titular" readonly placeholder="Nombre ficticio" /></label>
-        <label>Vencimiento<input id="demo-vencimiento" readonly placeholder="MM/AA" /></label>
-        <label>Código de seguridad<input id="demo-codigo" readonly placeholder="CVV" /></label>
-      </div>
-      <p class="demo-total">Total de prueba <strong id="demo-total"></strong></p>
-      <p id="demo-error" role="status"></p>
-      <button class="boton" type="submit">Confirmar pago de prueba</button>
+
+      <p id="mensaje-checkout" role="status" aria-live="polite"></p>
+      <button type="submit" class="boton">Confirmar pedido</button>
     </form>
-  </div>
-  <div id="demo-exito" class="demo-exito" hidden tabindex="-1">
-    <span class="demo-tilde" aria-hidden="true">✓</span>
-    <p class="etiqueta">PAGO SIMULADO</p>
-    <h2>¡Compra confirmada!</h2>
-    <p id="demo-confirmacion"></p>
-    <p>No se realizó ningún cobro. Tu pedido de demostración quedó registrado en Mis compras.</p>
-    <button id="demo-continuar" class="boton" type="button">Seguir comprando</button>
-  </div>`;
-document.body.appendChild(checkoutDemo);
-let resolverDemo;
-let tarjetaDemoAgregada = false;
-function solicitarTarjetaDemo(total) {
-  if (checkoutDemo.open) return Promise.resolve(false);
-  tarjetaDemoAgregada = false;
-  checkoutDemo.querySelector("form").reset();
-  checkoutDemo.querySelectorAll(".demo-campos input").forEach((input) => {
-    input.value = "";
-  });
-  document.getElementById("demo-numero-preview").textContent =
-    "•••• •••• •••• ••••";
-  document.getElementById("demo-error").textContent = "";
-  document.getElementById("demo-usar-tarjeta").textContent =
-    "+ Agregar tarjeta de prueba";
-  document.getElementById("demo-total").textContent =
-    formatoPrecio.format(total);
-  document.getElementById("demo-formulario-vista").hidden = false;
-  document.getElementById("demo-exito").hidden = true;
-  checkoutDemo.showModal();
-  return new Promise((resolve) => {
-    resolverDemo = resolve;
-  });
-}
-checkoutDemo.querySelector(".demo-cerrar").onclick = () => checkoutDemo.close();
-checkoutDemo.addEventListener("close", () => {
-  if (resolverDemo) {
-    resolverDemo(false);
-    resolverDemo = null;
+  `;
+  document.body.appendChild(modalPago);
+
+  const cerrarBtn = modalPago.querySelector("#cerrar-checkout");
+  const formCheckout = modalPago.querySelector("#formulario-checkout");
+  const resumenCheckout = modalPago.querySelector("#resumen-checkout");
+  const mensajeCheckout = modalPago.querySelector("#mensaje-checkout");
+
+  function obtenerItemsCarrito() {
+    if (typeof carrito !== "undefined" && Array.isArray(carrito.items)) {
+      return carrito.items;
+    }
+    try {
+      const guardado = JSON.parse(localStorage.getItem("compraya_carrito") || "[]");
+      return Array.isArray(guardado) ? guardado : [];
+    } catch {
+      return [];
+    }
   }
-  checkoutDemo.querySelectorAll(".demo-campos input").forEach((input) => {
-    input.value = "";
-  });
-});
-document.getElementById("demo-usar-tarjeta").onclick = () => {
-  tarjetaDemoAgregada = true;
-  document.getElementById("demo-numero").value = "4242 4242 4242 4242";
-  document.getElementById("demo-titular").value = "TITULAR DE PRUEBA";
-  document.getElementById("demo-vencimiento").value = "12/30";
-  document.getElementById("demo-codigo").value = "123";
-  document.getElementById("demo-numero-preview").textContent =
-    "4242 4242 4242 4242";
-  document.getElementById("demo-error").textContent = "";
-  document.getElementById("demo-usar-tarjeta").textContent =
-    "✓ Tarjeta de prueba agregada";
-};
-document
-  .getElementById("demo-formulario")
-  .addEventListener("submit", (evento) => {
-    evento.preventDefault();
-    if (!tarjetaDemoAgregada) {
-      document.getElementById("demo-error").textContent =
-        "Agregá la tarjeta de prueba para continuar.";
+
+  function calcularTotal(items) {
+    return items.reduce((acc, item) => acc + Number(item.precio || 0) * Number(item.cantidad || 1), 0);
+  }
+
+  // Clonar el botón para limpiar cualquier listener previo que intente llamar a /api/pedidos
+  const nuevoBotonFinalizar = botonFinalizar.cloneNode(true);
+  botonFinalizar.parentNode.replaceChild(nuevoBotonFinalizar, botonFinalizar);
+
+  nuevoBotonFinalizar.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const items = obtenerItemsCarrito();
+    if (!items.length) {
+      const msgCarrito = document.getElementById("mensaje-carrito");
+      if (msgCarrito) msgCarrito.textContent = "Agregá al menos un producto al carrito antes de finalizar.";
       return;
     }
-    const resolver = resolverDemo;
-    resolverDemo = null;
-    checkoutDemo.close();
-    resolver?.(true);
+
+    const total = calcularTotal(items);
+    const unidades = items.reduce((acc, i) => acc + Number(i.cantidad || 1), 0);
+    resumenCheckout.textContent = `Total a pagar (${unidades} ${unidades === 1 ? "unidad" : "unidades"}): ${formatoARS.format(total)}`;
+    mensajeCheckout.textContent = "";
+
+    const panelCarrito = document.getElementById("carrito");
+    if (panelCarrito && panelCarrito.open) panelCarrito.close();
+
+    if (typeof modalPago.showModal === "function") {
+      modalPago.showModal();
+    } else {
+      modalPago.setAttribute("open", "");
+    }
   });
-function mostrarExitoDemo(pedido) {
-  document.getElementById("demo-formulario-vista").hidden = true;
-  document.getElementById("demo-exito").hidden = false;
-  document.getElementById("demo-confirmacion").textContent =
-    `Pedido #${pedido.id} · ${formatoPrecio.format(pedido.total)}`;
-  checkoutDemo.showModal();
-  document.getElementById("demo-exito").focus();
-}
-document.getElementById("demo-continuar").onclick = () => {
-  checkoutDemo.close();
-  if (panelCarrito.open) panelCarrito.close();
-  document.getElementById("productos").scrollIntoView();
-};
+
+  cerrarBtn.addEventListener("click", () => {
+    if (typeof modalPago.close === "function") modalPago.close();
+    else modalPago.removeAttribute("open");
+  });
+
+  formCheckout.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nombre = document.getElementById("pago-nombre").value.trim();
+    const email = document.getElementById("pago-email").value.trim();
+    const tarjeta = document.getElementById("pago-tarjeta").value.replace(/\s+/g, "");
+
+    if (!nombre || !email.includes("@") || tarjeta.length < 12) {
+      mensajeCheckout.textContent = "Completá nombre, un correo válido y al menos 12 dígitos de tarjeta ficticia.";
+      return;
+    }
+
+    const items = obtenerItemsCarrito();
+    const total = calcularTotal(items);
+    const numeroPedido = "CY-" + Math.floor(100000 + Math.random() * 900000);
+
+    // Guardar pedido en localStorage para el historial
+    try {
+      const pedidosPrevios = JSON.parse(localStorage.getItem("compraya_pedidos") || "[]");
+      pedidosPrevios.unshift({
+        id: numeroPedido,
+        fecha: new Date().toLocaleDateString("es-AR"),
+        cliente: nombre,
+        email,
+        total,
+        items
+      });
+      localStorage.setItem("compraya_pedidos", JSON.stringify(pedidosPrevios));
+    } catch {}
+
+    // Vaciar carrito local
+    if (typeof carrito !== "undefined") {
+      if (typeof carrito.vaciar === "function") {
+        carrito.vaciar();
+      } else if (Array.isArray(carrito.items)) {
+        carrito.items.length = 0;
+      }
+    }
+    localStorage.removeItem("compraya_carrito");
+
+    if (typeof actualizarCarrito === "function") {
+      actualizarCarrito(`¡Pedido ${numeroPedido} confirmado por ${formatoARS.format(total)}!`);
+    } else {
+      const contador = document.getElementById("cantidad-carrito");
+      if (contador) contador.textContent = "0";
+    }
+
+    formCheckout.reset();
+    if (typeof modalPago.close === "function") modalPago.close();
+    else modalPago.removeAttribute("open");
+
+    const panelCarrito = document.getElementById("carrito");
+    if (panelCarrito && typeof panelCarrito.showModal === "function") {
+      panelCarrito.showModal();
+    }
+    const msgCarrito = document.getElementById("mensaje-carrito");
+    if (msgCarrito) {
+      msgCarrito.textContent = `¡Compra confirmada! Pedido #${numeroPedido} a nombre de ${nombre} (${formatoARS.format(total)}).`;
+    }
+  });
+})();
